@@ -468,6 +468,16 @@
       .day{letter-spacing:.1em; font-size:13px;}
       section{padding:44px clamp(34px,10vw,60px);}
     }
+
+    /* ===== DETAILS CARD: BLURRED PHOTO BACKGROUND ===== */
+    .det, .col{position:relative; overflow:hidden; isolation:isolate;}
+    .det::before, .col::before{
+      content:""; position:absolute; inset:-24px; z-index:-1;
+      background:linear-gradient(rgba(255,250,242,.58),rgba(255,250,242,.70)), var(--bg) center/cover no-repeat;
+      filter:blur(4px);
+    }
+    .det > *, .col > *{text-shadow:0 0 6px rgba(255,250,242,.9);}
+    .det .btn{text-shadow:none;}
   </style>
 </head>
 <body class="locked">
@@ -600,14 +610,14 @@
   <!-- MAIN CONTENT -->
   <main id="main">
     <section class="hero">
-      <div class="hero-bg" aria-hidden="true"><div class="hb" id="hb-bride"></div><div class="hb" id="hb-groom"></div></div>
+      <div class="hero-bg" aria-hidden="true"><div class="hb" id="hb-groom"></div><div class="hb" id="hb-bride"></div></div>
       <div class="vine l"><svg><rect width="100%" height="100%" fill="url(#jali)"/><use href="#vn"/></svg></div>
       <div class="vine r"><svg><rect width="100%" height="100%" fill="url(#jali)"/><use href="#vn"/></svg></div>
       <div class="wrap">
         <div class="frame">
           <div class="bism ar">بسم الله الرحمن الرحیم</div>
           <p class="lead">Together with their families</p>
-          <h1 class="names"><span id="h-bride"></span><span class="amp">&amp;</span><span id="h-groom"></span></h1>
+          <h1 class="names"><span id="h-groom"></span><span class="amp">&amp;</span><span id="h-bride"></span></h1>
           <div class="orn"><i></i></div>
           <p class="when" id="h-dates"></p>
           <p class="hint">Scroll down<span>⌄</span></p>
@@ -634,14 +644,14 @@
         <div class="orn"><i></i></div>
         <div class="fam">
           <div class="col">
-            <div class="role">THE BRIDE</div>
-            <h3 id="f-bride"></h3>
-            <p id="f-bride-parent"></p>
-          </div>
-          <div class="col">
             <div class="role">THE GROOM</div>
             <h3 id="f-groom"></h3>
             <p id="f-groom-parent"></p>
+          </div>
+          <div class="col">
+            <div class="role">THE BRIDE</div>
+            <h3 id="f-bride"></h3>
+            <p id="f-bride-parent"></p>
           </div>
         </div>
       </div>
@@ -694,6 +704,7 @@
   const CONFIG = {
     bride: "Urooj Malik",
     groom: "Shayan Ahmed Mughal",
+    groomShort: "Shayan Mughal",
     brideParent: "Farooq Hussein Malik",
     groomParent: "Abrar Ahmed Mughal",
     message: "With the blessings of Allah and the joy of our hearts, we request the pleasure of your company as we celebrate the wedding of our beloved children.",
@@ -704,13 +715,13 @@
     events: [
       { name:"Nikkah / Mehndi", day:"13", month:"December", year:"2026", weekday:"SUNDAY", time:"6:00 PM – 8:00 PM",
         venue:"Royal Sangam Banquet", address:"C-1, Sector 11-L, Near Saleem Centre, North Karachi",
-        dress:"", image:"", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi" },
+        dress:"", image:"", bg:"img1.png", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi" },
       { name:"Barat", day:"18", month:"December", year:"2026", weekday:"FRIDAY", time:"8:30 PM – 11:30 PM",
         venue:"Royal Sangam Banquet", address:"C-1, Sector 11-L, Near Saleem Centre, North Karachi",
-        dress:"", image:"", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi" },
+        dress:"", image:"", bg:"img2.png", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi" },
       { name:"Valima", day:"20", month:"December", year:"2026", weekday:"SUNDAY", time:"9:00 PM – 10:00 PM",
         venue:"Universal Banquet (Zewar Banquet)", address:"Plot No 4, Sector 4, Near Kifaya, North Karachi",
-        dress:"", image:"", map:"https://www.google.com/maps/search/?api=1&query=Zewar+Banquet+North+Karachi" }
+        dress:"", image:"", bg:"img3.png", map:"https://www.google.com/maps/search/?api=1&query=Zewar+Banquet+North+Karachi" }
     ]
   };
 
@@ -720,17 +731,17 @@
     const C = CONFIG;
 
     // ---- fill text ----
-    document.title = C.bride + " & " + C.groom + " · Wedding Invitation";
+    document.title = C.groom + " & " + C.bride + " · Wedding Invitation";
     const first = n => n.trim().split(/\s+/)[0];
-    $('intro-names').textContent = first(C.bride) + " & " + first(C.groom);
+    $('intro-names').textContent = C.groomShort + " & " + first(C.bride);
     $('h-bride').textContent = first(C.bride);
-    $('h-groom').textContent = first(C.groom);
+    $('h-groom').textContent = C.groomShort;
     $('f-bride').textContent = C.bride;
     $('f-groom').textContent = C.groom;
     $('f-bride-parent').innerHTML = "Daughter of <b>" + esc(C.brideParent) + "</b>";
     $('f-groom-parent').innerHTML = "Son of <b>" + esc(C.groomParent) + "</b>";
     $('invite-msg').textContent = C.message;
-    $('sign').textContent = first(C.bride) + " & " + first(C.groom);
+    $('sign').textContent = C.groomShort + " & " + first(C.bride);
     $('yr').textContent = new Date().getFullYear();
     $('h-dates').textContent = C.events.map(e => e.day).join(" · ") + " " + C.events[0].month + " " + C.events[0].year;
 
@@ -742,13 +753,17 @@
       im.src = src;
     });
 
+    // ---- families cards: blurred bride/groom photo ----
+    $('f-groom').parentElement.style.setProperty('--bg', "url('" + C.groomPhoto + "')");
+    $('f-bride').parentElement.style.setProperty('--bg', "url('" + C.bridePhoto + "')");
+
     // ---- events ----
     const placeholder = n => "data:image/svg+xml," + encodeURIComponent(
       "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#f0d9c6'/><text x='200' y='150' text-anchor='middle' fill='#8a1f35' font-family='Georgia' font-size='24'>" + n + "</text></svg>");
     $('events').innerHTML = C.events.map((e, i) => `
       <div class="ev ${i % 2 ? 'flip' : ''}">
         <div class="pic"><img src="${esc(e.image || placeholder(e.name))}" alt="${esc(e.name)}"></div>
-        <div class="det">
+        <div class="det" style="--bg:url('${esc(e.bg || '')}')">
           <div class="no">EVENT 0${i + 1}</div>
           <h3>${esc(e.name)}</h3>
           <div class="dt"><strong>${esc(e.day)}</strong><span>${esc(e.month)}<br>${esc(e.year)}</span></div>
