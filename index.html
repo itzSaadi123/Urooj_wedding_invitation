@@ -661,7 +661,7 @@
     groomParent: "Abrar Ahmed Mughal",
     message: "With the blessings of Allah and the joy of our hearts, we request the pleasure of your company as we celebrate the wedding of our beloved children.",
     countdownTo: "2026-12-13T18:00:00+05:00",   // Pakistan time
-    musicUrl: "",                        // apna mp3 link yahan lagao (optional)
+    musicUrl: "music.mp3",               // mp3 file isi HTML ke saath rakho (naam music.mp3) ya direct link lagao
     events: [
       { name:"Nikkah / Mehndi", day:"13", month:"December", year:"2026", weekday:"SUNDAY", time:"6:00 PM – 8:00 PM",
         venue:"Royal Sangam Banquet", address:"C-1, Sector 11-L, Near Saleem Centre, North Karachi",
@@ -714,18 +714,37 @@
 
     // ---- intro unlock ----
     const intro = $('intro'), lock = $('lock'), main = $('main');
+    const btn = $('music-btn');
     let audio = null;
-    if (C.musicUrl) { audio = new Audio(C.musicUrl); audio.loop = true; }
+    if (C.musicUrl) {
+      audio = new Audio(C.musicUrl);
+      audio.loop = true;          // khatam hone par dobara chalta rahe
+      audio.preload = 'auto';
+      audio.volume = 0.8;
+      // agar file na mile to button "off" dikhaye
+      audio.addEventListener('error', () => btn.setAttribute('aria-pressed', 'false'));
+    }
+    let wantPlay = true;          // jab tak user khud pause na kare
+
+    function playMusic() {
+      if (!audio || !wantPlay) return;
+      audio.play().catch(() => {});
+    }
 
     lock.addEventListener('click', function () {
+      playMusic();                // tap ke foran baad (browser allow karta hai)
       intro.classList.add('unlock');
       setTimeout(() => {
         intro.classList.add('open');
         document.body.classList.remove('locked');
         main.classList.add('show');
-        if (audio && $('music-btn').getAttribute('aria-pressed') === 'true') audio.play().catch(() => {});
         setTimeout(() => intro.classList.add('gone'), 1800);
       }, 300);
+    });
+
+    // tab wapas khule / phone unlock ho to music dobara chale (agar user ne pause nahi kiya)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && audio && wantPlay && audio.paused && intro.classList.contains('open')) playMusic();
     });
 
     // ---- countdown ----
@@ -743,10 +762,11 @@
     tick(); setInterval(tick, 1000);
 
     // ---- music button ----
-    $('music-btn').addEventListener('click', function () {
-      const on = this.getAttribute('aria-pressed') === 'true';
-      this.setAttribute('aria-pressed', String(!on));
-      if (audio) on ? audio.pause() : audio.play().catch(() => {});
+    btn.addEventListener('click', function () {
+      wantPlay = !wantPlay;
+      this.setAttribute('aria-pressed', String(wantPlay));
+      if (!audio) return;
+      if (wantPlay) audio.play().catch(() => {}); else audio.pause();
     });
   })();
   </script>
