@@ -433,6 +433,25 @@
     .auto[aria-pressed="true"] .pl{display:none;}
     .auto[aria-pressed="false"] .pa{display:none;}
 
+
+    /* ===== HERO BACKGROUND PHOTOS ===== */
+    .hero .wrap{width:100%;}
+    .hero .frame{width:min(420px,100%); margin:0 auto;}
+    .hero-bg{position:absolute; inset:0; display:flex; z-index:0;}
+    .hb{flex:1; background-size:cover; background-position:center top; background-repeat:no-repeat;}
+    .hero-bg::after{ /* halka maroon parda taake card saaf dikhe */
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(180deg,rgba(58,9,20,.35),rgba(58,9,20,.55));
+    }
+
+    @media(max-width:700px){
+      .hero-bg{flex-direction:column;}
+      .hb{background-position:center 20%;}
+      .hero{padding-top:150px; padding-bottom:150px;}
+    }
+
+    .skin .big, .skin .sign{color:#8a1f35;}
+
     /* ===== MOBILE FIXES ===== */
     .bism{white-space:nowrap;}
     .when{font-size:clamp(17px,5vw,22px);}
@@ -581,6 +600,7 @@
   <!-- MAIN CONTENT -->
   <main id="main">
     <section class="hero">
+      <div class="hero-bg" aria-hidden="true"><div class="hb" id="hb-bride"></div><div class="hb" id="hb-groom"></div></div>
       <div class="vine l"><svg><rect width="100%" height="100%" fill="url(#jali)"/><use href="#vn"/></svg></div>
       <div class="vine r"><svg><rect width="100%" height="100%" fill="url(#jali)"/><use href="#vn"/></svg></div>
       <div class="wrap">
@@ -678,17 +698,19 @@
     groomParent: "Abrar Ahmed Mughal",
     message: "With the blessings of Allah and the joy of our hearts, we request the pleasure of your company as we celebrate the wedding of our beloved children.",
     countdownTo: "2026-12-13T18:00:00+05:00",   // Pakistan time
+    bridePhoto: "bride.jpg",             // dulhan ki photo (HTML ke saath wale folder mein)
+    groomPhoto: "groom.jpg",             // dulha ki photo
     musicUrl: "music.mp3",               // mp3 file isi HTML ke saath rakho (naam music.mp3) ya direct link lagao
     events: [
       { name:"Nikkah / Mehndi", day:"13", month:"December", year:"2026", weekday:"SUNDAY", time:"6:00 PM – 8:00 PM",
         venue:"Royal Sangam Banquet", address:"C-1, Sector 11-L, Near Saleem Centre, North Karachi",
-        dress:"", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi", image:"" },
+        dress:"", image:"", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi" },
       { name:"Barat", day:"18", month:"December", year:"2026", weekday:"FRIDAY", time:"8:30 PM – 11:30 PM",
         venue:"Royal Sangam Banquet", address:"C-1, Sector 11-L, Near Saleem Centre, North Karachi",
-        dress:"", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi", image:"" },
+        dress:"", image:"", map:"https://www.google.com/maps/search/?api=1&query=Royal+Sangam+Banquet+North+Karachi" },
       { name:"Valima", day:"20", month:"December", year:"2026", weekday:"SUNDAY", time:"9:00 PM – 10:00 PM",
         venue:"Universal Banquet (Zewar Banquet)", address:"Plot No 4, Sector 4, Near Kifaya, North Karachi",
-        dress:"", map:"https://www.google.com/maps/search/?api=1&query=Zewar+Banquet+North+Karachi", image:"" }
+        dress:"", image:"", map:"https://www.google.com/maps/search/?api=1&query=Zewar+Banquet+North+Karachi" }
     ]
   };
 
@@ -708,14 +730,21 @@
     $('f-bride-parent').innerHTML = "Daughter of <b>" + esc(C.brideParent) + "</b>";
     $('f-groom-parent').innerHTML = "Son of <b>" + esc(C.groomParent) + "</b>";
     $('invite-msg').textContent = C.message;
-    $('sign').textContent = C.bride + " & " + C.groom;
+    $('sign').textContent = first(C.bride) + " & " + first(C.groom);
     $('yr').textContent = new Date().getFullYear();
     $('h-dates').textContent = C.events.map(e => e.day).join(" · ") + " " + C.events[0].month + " " + C.events[0].year;
+
+    // ---- hero background photos (jo na mile, doosri poori screen par phail jati hai) ----
+    [['bride', C.bridePhoto], ['groom', C.groomPhoto]].forEach(([k, src]) => {
+      const box = $('hb-' + k), im = new Image();
+      im.onload = () => { box.style.backgroundImage = 'url("' + src + '")'; };
+      im.onerror = () => { box.remove(); };
+      im.src = src;
+    });
 
     // ---- events ----
     const placeholder = n => "data:image/svg+xml," + encodeURIComponent(
       "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#f0d9c6'/><text x='200' y='150' text-anchor='middle' fill='#8a1f35' font-family='Georgia' font-size='24'>" + n + "</text></svg>");
-
     $('events').innerHTML = C.events.map((e, i) => `
       <div class="ev ${i % 2 ? 'flip' : ''}">
         <div class="pic"><img src="${esc(e.image || placeholder(e.name))}" alt="${esc(e.name)}"></div>
@@ -729,6 +758,11 @@
           <a href="${esc(e.map)}" target="_blank" rel="noopener" class="btn">VIEW MAP</a>
         </div>
       </div>`).join("");
+
+    // agar event ki photo ka naam diya ho aur file na mile to placeholder dikhao
+    $('events').querySelectorAll('img').forEach((im, i) => {
+      im.addEventListener('error', () => { im.src = placeholder(C.events[i].name); }, { once: true });
+    });
 
     // ---- intro unlock ----
     const intro = $('intro'), lock = $('lock'), main = $('main');
