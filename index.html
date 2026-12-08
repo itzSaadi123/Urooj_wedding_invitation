@@ -478,6 +478,26 @@
     }
     .det > *, .col > *{text-shadow:0 0 6px rgba(255,250,242,.9);}
     .det .btn{text-shadow:none;}
+
+    /* ===== EVENT PICTURE + WHITE CAPTION ===== */
+    .pic .cap{
+      position:absolute; left:9px; right:9px; bottom:9px; z-index:2;
+      padding:54px 10px 16px; text-align:center;
+      color:#fff; font-size:32px; font-weight:500; line-height:1.1;
+      background:linear-gradient(transparent, rgba(30,5,12,.8));
+      text-shadow:0 2px 8px rgba(0,0,0,.75);
+      border-radius:0 0 2px 2px; pointer-events:none;
+    }
+
+    /* ===== PICTURE CHOTI, DETAILS BARI ===== */
+    .pic{min-height:260px;}
+    .pic img{position:absolute; inset:9px; width:calc(100% - 18px); height:calc(100% - 18px); object-fit:cover; object-position:center top;}
+    @media(min-width:780px){
+      .ev{grid-template-columns:.7fr 1.3fr; align-items:stretch;}
+      .ev.flip{grid-template-columns:1.3fr .7fr;}
+      .ev .pic{min-height:0;}
+      .det{padding:34px 30px;}
+    }
   </style>
 </head>
 <body class="locked">
@@ -758,11 +778,15 @@
     $('f-bride').parentElement.style.setProperty('--bg', "url('" + C.bridePhoto + "')");
 
     // ---- events ----
+    // placeholder: sirf dark maroon box (text caption se aata hai)
     const placeholder = n => "data:image/svg+xml," + encodeURIComponent(
-      "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#f0d9c6'/><text x='200' y='150' text-anchor='middle' fill='#8a1f35' font-family='Georgia' font-size='24'>" + n + "</text></svg>");
+      "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#5a1424'/></svg>");
     $('events').innerHTML = C.events.map((e, i) => `
       <div class="ev ${i % 2 ? 'flip' : ''}">
-        <div class="pic"><img src="${esc(e.image || placeholder(e.name))}" alt="${esc(e.name)}"></div>
+        <div class="pic">
+          <img src="${esc(e.image || e.bg || placeholder(e.name))}" alt="${esc(e.name)}">
+          <span class="cap">${esc(e.name)}</span>
+        </div>
         <div class="det" style="--bg:url('${esc(e.bg || '')}')">
           <div class="no">EVENT 0${i + 1}</div>
           <h3>${esc(e.name)}</h3>
@@ -774,8 +798,8 @@
         </div>
       </div>`).join("");
 
-    // agar event ki photo ka naam diya ho aur file na mile to placeholder dikhao
-    $('events').querySelectorAll('img').forEach((im, i) => {
+    // agar picture ki file na mile to dark maroon box dikhao (white naam caption se nazar ayega)
+    $('events').querySelectorAll('.pic img').forEach((im, i) => {
       im.addEventListener('error', () => { im.src = placeholder(C.events[i].name); }, { once: true });
     });
 
